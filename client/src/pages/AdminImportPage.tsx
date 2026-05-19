@@ -98,7 +98,8 @@ export default function AdminImportPage() {
             <Card>
               <CardHeader><CardTitle>Parse Results</CardTitle></CardHeader>
               <CardContent className="space-y-3">
-                <div className="grid grid-cols-3 gap-3 text-center">
+                <div className="grid grid-cols-4 gap-3 text-center">
+                  <div className="p-3 rounded-lg bg-primary/10"><p className="text-2xl font-bold text-primary">{result.insertedCount !== undefined ? result.insertedCount : result.uniqueCount}</p><p className="text-xs text-muted-foreground">Inserted</p></div>
                   <div className="p-3 rounded-lg bg-accent/10"><p className="text-2xl font-bold text-accent">{result.uniqueCount}</p><p className="text-xs text-muted-foreground">Unique</p></div>
                   <div className="p-3 rounded-lg bg-amber-500/10"><p className="text-2xl font-bold text-amber-500">{result.duplicateCount}</p><p className="text-xs text-muted-foreground">Duplicates</p></div>
                   <div className="p-3 rounded-lg bg-destructive/10"><p className="text-2xl font-bold text-destructive">{result.errors?.length || 0}</p><p className="text-xs text-muted-foreground">Errors</p></div>

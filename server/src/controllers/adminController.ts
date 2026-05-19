@@ -17,15 +17,15 @@ export const uploadPdf = async (req: AuthRequest, res: Response): Promise<void> 
     const subject = req.body.subject || 'Physiology';
     const topic = req.body.topic || 'General';
     const result = await parsePdfBuffer(req.file.buffer, subject, topic);
-    // Check for duplicates against existing questions
+    // Check for duplicates against existing questions (for stats only)
     const existingQuestions = await Question.find({}).select('questionText').lean();
     const existingTexts = existingQuestions.map((q) => q.questionText);
     const { unique, duplicates } = detectDuplicates(result.questions, existingTexts);
     
-    // Save unique questions directly to the database as published
+    // Save ALL questions directly to the database as published
     let insertedCount = 0;
-    if (unique.length > 0) {
-      const questionsToInsert = unique.map((q) => ({
+    if (result.questions.length > 0) {
+      const questionsToInsert = result.questions.map((q) => ({
         ...q,
         createdBy: req.user?._id,
         isPublished: true
@@ -35,8 +35,8 @@ export const uploadPdf = async (req: AuthRequest, res: Response): Promise<void> 
     }
 
     await AdminLog.create({ adminId: req.user?._id, action: 'pdf_upload',
-      details: `Uploaded PDF: ${req.file.originalname}`, metadata: { totalFound: result.totalFound, parsed: result.questions.length, unique: unique.length, duplicates: duplicates.length, errors: result.errors.length } });
-    res.json({ parsed: { questions: unique, duplicates, errors: result.errors, totalFound: result.totalFound, uniqueCount: insertedCount, duplicateCount: duplicates.length } });
+      details: `Uploaded PDF: ${req.file.originalname}`, metadata: { totalFound: result.totalFound, parsed: result.questions.length, unique: unique.length, duplicates: duplicates.length, errors: result.errors.length, inserted: insertedCount } });
+    res.json({ parsed: { questions: result.questions, duplicates, errors: result.errors, totalFound: result.totalFound, uniqueCount: unique.length, duplicateCount: duplicates.length, insertedCount } });
   } catch (error: any) { console.error('PDF upload error:', error); res.status(500).json({ message: 'Failed to parse PDF' }); }
 };
 
